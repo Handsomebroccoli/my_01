@@ -1,0 +1,70 @@
+{% extends "main/base.html" %}
+
+{% block content %}
+
+    <div class="user-info" style="padding: 10px; background: #f5f5f5; text-align: right;">
+        {% if session.username %}
+            <span>欢迎，<strong>{{ session.username }}</strong>！</span>
+            <a href="{{ url_for('user.logout') }}">退出登录</a>
+        {% else %}
+            <a href="{{ url_for('user.login') }}">登录</a>
+            <a href="{{ url_for('user.register') }}">注册</a>
+        {% endif %}
+    </div>
+
+    <h2>我的待办事项 (共 {{ t|length }} 条)</h2>
+
+
+    <!-- 添加按钮 -->
+    <div style="text-align: center; margin: 20px 0;">
+        <a href="{{ url_for('main.add_todo') }}" class="btn btn-primary">
+            ➕ 添加新待办事项
+        </a>
+    </div>
+
+    <!-- 显示flash消息 -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- 待办事项列表 -->
+    <div class="todo-list">
+        {% for todo in t %}
+            <div class="todo-item priority-{{ todo.priority }} fade-in">
+                <h3>{{ todo.name }}</h3>
+                <p>{{ todo.content }}</p>
+                <p>
+                    <strong>优先级:</strong>
+                    <span class="priority-badge">
+                    {% if todo.priority == 'high' %}高
+                    {% elif todo.priority == 'medium' %}中
+                    {% else %}低
+                    {% endif %}
+                </span>
+                </p>
+                <p>
+                    <strong>创建时间:</strong>
+                    {{ todo.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </p>
+
+                <div class="todo-actions">
+                    <form method="POST" action="{{ url_for('main.delete_todo', todo_id=todo._id) }}"
+                          style="display: inline;">
+                        <button type="submit" class="btn btn-danger">🗑️ 删除</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>📝 暂无待办事项</p>
+                <a href="{{ url_for('main.add_todo') }}" class="btn btn-primary">开始添加第一个待办事项</a>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
